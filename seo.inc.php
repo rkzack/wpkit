@@ -1,5 +1,7 @@
 <?php
 
+defined('ABSPATH') || exit;
+
 /**
  * Forcefully remove "WordPress" and any preceding em dash or space from the <title> tag.
  *
