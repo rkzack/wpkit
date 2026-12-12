@@ -36,7 +36,7 @@ WP.Kit is a lightweight utility plugin providing reusable functions and security
 ```
 wpkit/
 │
-├── wpkit.php          # Main plugin bootstrap
+├── wptoolkit.php         # Main plugin bootstrap
 ├── security.inc.php       # Disable RSS & XML-RPC, sanitization, IP detection
 ├── seo.inc.php            # Helpers related to SEO and page meta
 ├── tools.inc.php          # General tools helpful for WP
@@ -51,6 +51,17 @@ Each file focuses on a single responsibility and uses the `wptk_` function prefi
 
 Activate **WP.Kit** like any other plugin.  
 Once active, its functions are globally available in PHP.
+
+### First-install setup
+The first time WP.Kit is activated on a **brand-new** WordPress install, it removes the default content (Hello Dolly, "Hello World", "Sample Page" and the draft privacy page), turns off pingbacks, and asks search engines not to index the site. Turn indexing back on under Settings > Reading when you launch.
+
+On an existing site, or on any later activation, these steps are skipped.
+
+### Visitor IPs behind a proxy
+`wptk_get_user_ip_and_browser()` ignores `X-Forwarded-For` unless the request comes from a proxy you trust:
+```php
+add_filter('wptk_trusted_proxies', fn() => ['10.0.0.5']);
+```
 
 ### Example – Direct calls
 ```php
