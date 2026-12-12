@@ -1,5 +1,7 @@
 <?php
 
+defined('ABSPATH') || exit;
+
 /**
  * Disable XML-RPC and remove the default login header text.
  *
@@ -126,8 +128,10 @@ function wptk_saferinput($input)
 /**
  * Retrieve the remote user's IP address and browser information.
  *
- * Detects the user's IP address, accounting for proxy headers, and
- * collects the browser user agent string for logging or security purposes.
+ * Uses the connecting IP address. X-Forwarded-For can be set to anything by the
+ * visitor, so it is only read when the connection comes from a proxy listed in
+ * the wptk_trusted_proxies filter. The browser string is also visitor-supplied,
+ * so escape it before output.
  *
  * @since 1.0.0
  * @package WP.Toolkit
@@ -141,10 +145,20 @@ function wptk_saferinput($input)
  */
 function wptk_get_user_ip_and_browser() 
 {
-    if (!empty($_SERVER['HTTP_X_FORWARDED_FOR'])) {
-        $ip = explode(',', $_SERVER['HTTP_X_FORWARDED_FOR'])[0];
-    } else {
-        $ip = $_SERVER['REMOTE_ADDR'] ?? '';
+    $ip = $_SERVER['REMOTE_ADDR'] ?? '';
+    $trusted = (array) apply_filters('wptk_trusted_proxies', array());
+
+    if (in_array($ip, $trusted, true) && !empty($_SERVER['HTTP_X_FORWARDED_FOR'])) {
+        // Read from the right: the nearest address that isn't one of our proxies is the visitor
+        foreach (array_reverse(array_map('trim', explode(',', $_SERVER['HTTP_X_FORWARDED_FOR']))) as $hop) {
+            if (!filter_var($hop, FILTER_VALIDATE_IP)) {
+                break;
+            }
+            $ip = $hop;
+            if (!in_array($hop, $trusted, true)) {
+                break;
+            }
+        }
     }
     $browser_info = $_SERVER['HTTP_USER_AGENT'] ?? '';
     return ['ip' => $ip, 'browser' => $browser_info];
