@@ -1,5 +1,7 @@
 <?php
 
+defined('ABSPATH') || exit;
+
 /**
  * Get the ID of a page by its slug.
  *
@@ -38,8 +40,7 @@ function wptk_table_exists($table_name)
 {
     global $wpdb;
     $table = $wpdb->prefix . $table_name;
-    $sql = "SHOW TABLES LIKE '{$table}'";
-    $result = $wpdb->get_var($sql);
+    $result = $wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $wpdb->esc_like($table)));
     return $result === $table;
 }
 
